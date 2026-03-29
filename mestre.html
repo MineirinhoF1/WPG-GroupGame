@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG — Mestre</title>
+<style>
+:root{
+  --ink:#06090f;--deep:#0c1120;--surf:#111827;--raise:#18213a;--panel:#1a2235;
+  --border:#1e2d44;--bord2:#263650;--text:#cdd5e8;--muted:#6578a0;--hint:#3a4a6a;
+  --gold:#d4a843;--gold2:#f0c86a;--red:#e84040;--green:#22c77a;--blue:#3b7ef5;--purple:#9060e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+
+/* HEADER */
+header{height:50px;background:var(--deep);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
+.logo{font-size:17px;font-weight:700;color:var(--gold);letter-spacing:1px}
+.hbadge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:16px;text-transform:uppercase;letter-spacing:1px}
+.hb-m{background:rgba(232,64,64,.12);border:1px solid var(--red);color:var(--red)}
+.hb-r{background:rgba(144,96,232,.12);border:1px solid var(--purple);color:var(--purple);margin-left:auto;font-size:12px}
+.hb-t{background:rgba(34,199,122,.1);border:1px solid rgba(34,199,122,.3);color:var(--green);font-size:11px}
+
+/* LAYOUT */
+.ws{display:grid;grid-template-columns:260px 1fr 290px;height:calc(100vh - 50px)}
+.col{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden}
+.col:last-child{border-right:none}
+.col-head{padding:10px 14px;background:var(--deep);border-bottom:1px solid var(--border);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--hint);display:flex;align-items:center;gap:7px;flex-shrink:0}
+.ch-dot{width:6px;height:6px;border-radius:50%}
+.col-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.col-body::-webkit-scrollbar{width:3px}
+.col-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* CARDS */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:11px;padding:14px}
+.c-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--hint);margin-bottom:10px}
+
+/* INPUTS */
+input[type=text],textarea,select{width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--bord2);background:var(--panel);color:var(--text);font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}
+input[type=text]:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:none;min-height:72px}
+
+/* BOTÕES */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 14px;border-radius:8px;border:none;font-weight:600;font-size:12px;cursor:pointer;color:white;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.88}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-full{width:100%}.btn-row{display:flex;gap:8px;margin-top:8px}
+.bg{background:var(--gold);color:#1a0e00}.br{background:var(--red)}.bgg{background:var(--green);color:#001a0d}
+.bb{background:var(--blue)}.bp{background:var(--purple)}.bgh{background:var(--raise);border:1px solid var(--bord2);color:var(--muted)}
+
+/* PERSONAGEM */
+.pc{border-radius:10px;padding:12px;border:1px solid var(--border);background:var(--panel);border-left:3px solid var(--green);margin-bottom:10px;animation:fi .3s ease}
+.pc.npc{border-left-color:var(--purple)}
+.pc.morto{border-left-color:var(--red);opacity:.6}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.pc-nome{font-size:14px;font-weight:700}
+.pc-meta{font-size:10px;color:var(--hint);margin-top:2px}
+.pc-bg{font-size:10px;color:var(--muted);font-style:italic;margin-top:2px}
+.pc-acoes{display:flex;gap:4px;flex-wrap:wrap}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.blbl{font-size:10px;color:var(--hint);width:20px;font-weight:700}
+.bbg{flex:1;height:14px;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden}
+.bf{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:5px;font-size:9px;font-weight:700;color:white;transition:width .5s ease;min-width:26px}
+.fh{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+.fm{background:linear-gradient(90deg,#1d4ed8,#3b82f6)}
+.fn{background:linear-gradient(90deg,#6d28d9,#9060e8)}
+
+/* ITENS */
+.itens-lista{margin-top:9px;padding-top:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:3px}
+.irow{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;background:rgba(0,0,0,.25)}
+.iico{font-size:13px;width:18px;text-align:center}
+.inome{font-size:12px;font-weight:600;flex:1}
+.ief{font-size:10px;color:var(--hint);flex:1}
+.ibn{font-size:10px;color:var(--gold);font-weight:700}
+.ieq{font-size:9px;padding:1px 5px;border-radius:3px;background:rgba(34,199,122,.1);color:var(--green)}
+
+/* ADD ITEM MODAL */
+#modal-item{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;justify-content:center;align-items:center}
+#modal-item.vis{display:flex}
+.modal-box{background:var(--surf);border:1px solid var(--bord2);border-radius:14px;padding:20px;width:340px;display:flex;flex-direction:column;gap:10px}
+.modal-box h3{color:var(--gold);font-size:15px}
+
+/* TURNO */
+.ti{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;background:var(--panel);border:1px solid var(--border);transition:all .25s;margin-bottom:7px}
+.ti.cur{background:rgba(34,199,122,.08);border-color:rgba(34,199,122,.4)}
+.ti-n{font-size:10px;color:var(--hint);width:16px;font-weight:700}
+.ti-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0}
+.ti.cur .ti-dot{background:var(--green);box-shadow:0 0 7px var(--green)}
+.ti-info{flex:1}
+.ti-nome{font-size:13px;font-weight:600}
+.ti-sub{font-size:10px;color:var(--hint)}
+.ti-b{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600}
+.tb-a{background:rgba(34,199,122,.2);color:var(--green)}
+.tb-e{background:rgba(58,74,106,.2);color:var(--hint)}
+
+/* LOG */
+.log-wrap{flex:1;min-height:0;overflow-y:auto}
+.log-wrap::-webkit-scrollbar{width:3px}
+.log-wrap::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.lm{padding:7px 10px;border-radius:7px;font-size:12px;border-left:3px solid transparent;line-height:1.5;margin-bottom:6px}
+.lm-m{background:rgba(212,168,67,.07);border-color:var(--gold);color:#f8e0a8}
+.lm-j{background:rgba(34,199,122,.06);border-color:rgba(34,199,122,.4)}
+.lm-a{font-size:10px;opacity:.6;font-weight:700;margin-bottom:2px}
+
+/* STATUS IA */
+#ia-st{font-size:11px;text-align:center;min-height:16px;margin-top:8px}
+.hint-box{font-size:11px;color:var(--hint);background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:7px;padding:8px 10px;line-height:1.7}
+.hint-box strong{color:var(--muted)}
+
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚔️ RPG Mestre</div>
+  <span class="hbadge hb-m">Mestre</span>
+  <span class="hbadge" id="hb-status" style="background:var(--raise);color:var(--muted);border:1px solid var(--border)">⏹️ Parado</span>
+  <span class="hbadge hb-t" id="hb-tema">—</span>
+  <span class="hbadge hb-r" id="hb-rod">Rodada 1</span>
+</header>
+
+<div class="ws">
+
+  <!-- COL 1: CONTROLES -->
+  <div class="col">
+    <div class="col-head"><div class="ch-dot" style="background:var(--green)"></div>Controles</div>
+    <div class="col-body">
+
+      <div class="card" style="border-top:3px solid var(--green)">
+        <div class="c-lbl">Sessão</div>
+        <div style="display:flex;gap:5px;margin-bottom:8px">
+          <input type="text" id="inp-tema" placeholder="Tema (ex: Dungeon...)" style="flex:1">
+          <button class="btn bp" onclick="salvarTema()" style="padding:0 10px">Fixar</button>
+        </div>
+        <input type="text" id="inp-cena" placeholder="Cena atual (ex: Floresta Sombria, Taverna...)" style="margin-bottom:10px">
+        <div class="btn-row">
+          <button class="btn bgg" style="flex:1" onclick="iniciar()">🚀 Iniciar</button>
+          <button class="btn br" onclick="finalizar()">🛑 Fim</button>
+        </div>
+        <div class="hint-box" style="margin-top:10px">
+          <strong>Iniciar:</strong> mantém jogadores, limpa mensagens e NPCs.<br>
+          <strong>Fim:</strong> apaga tudo.
+        </div>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--gold)">
+        <div class="c-lbl">Narração Manual</div>
+        <textarea id="inp-nar" placeholder="O que acontece na cena..."></textarea>
+        <button class="btn bg btn-full" style="margin-top:8px" onclick="narrar()">📢 Enviar para a TV</button>
+      </div>
+
+      <div class="card" style="border-top:3px solid var(--purple)">
+        <div class="c-lbl">Mestre IA — Groq</div>
+        <p style="font-size:11px;color:var(--hint);margin-bottom:10px;line-height:1.6">Lê o estado atual, a cena definida e a história acumulada para narrar.</p>
+        <button id="btn-ia" class="btn bp btn-full" onclick="invocarIA()">🪄 Gerar Narração IA</button>
+        <div id="ia-st"></div>
+      </div>
+
+      <div class="card">
+        <div class="c-lbl">Controle de Turno</div>
+        <button class="btn bgh btn-full" onclick="pularTurno()">⏭ Pular turno atual</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- COL 2: PERSONAGENS + LOG -->
+  <div class="col">
+    <div class="col-head"><div class="ch-dot" style="background:var(--red)"></div>Personagens na Mesa</div>
+    <div class="col-body">
+      <div id="lista-pers">
+        <div id="p-vazio" style="color:var(--hint);font-size:13px;text-align:center;padding:20px">Nenhum personagem ainda...</div>
+      </div>
+      <div style="height:1px;background:var(--border);margin:0 -14px"></div>
+      <div class="card" style="flex:1;min-height:200px;display:flex;flex-direction:column">
+        <div class="c-lbl">Log da Sessão</div>
+        <div class="log-wrap" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COL 3: TURNOS -->
+  <div class="col">
+    <div class="col-head"><div class="ch-dot" style="background:var(--blue)"></div>Ordem de Turnos</div>
+    <div class="col-body">
+      <div class="card">
+        <div class="c-lbl">Rodada atual</div>
+        <div id="turno-lista"><div style="color:var(--hint);font-size:13px;text-align:center;padding:16px">Aguardando jogadores...</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL ADD ITEM -->
+<div id="modal-item">
+  <div class="modal-box">
+    <h3>📦 Dar Item ao Jogador</h3>
+    <select id="mi-pers"><option value="">Selecione o personagem...</option></select>
+    <input type="text" id="mi-nome" placeholder="Nome do item">
+    <input type="text" id="mi-ef" placeholder="Efeito (ex: +10 de dano)">
+    <div style="display:flex;gap:8px">
+      <select id="mi-tipo" style="flex:1"><option value="item">Item</option><option value="arma">Arma</option><option value="armadura">Armadura</option><option value="especial">Especial</option><option value="consumivel">Consumível</option></select>
+      <input type="number" id="mi-bonus" placeholder="+Dano" style="width:80px">
+    </div>
+    <div class="btn-row">
+      <button class="btn bgg btn-full" onclick="darItem()">Dar Item</button>
+      <button class="btn bgh" onclick="fecharModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TICOS={arma:'⚔️',armadura:'🛡️',consumivel:'🧪',especial:'✨',item:'📦'};
+let aposId=0,temaAtual='Fantasia Medieval',ultPersonagens=[];
+
+// ── POLLING ──────────────────────────────────────
+async function poll(){
+  try{
+    const r=await fetch(`estado.php?apos_id=${aposId}`);
+    const d=await r.json();
+    if(d.erro)return;
+
+    const{sessao,personagens,msgs}=d;
+
+    if(sessao){
+      temaAtual=sessao.tema||temaAtual;
+      document.getElementById('hb-rod').textContent=`Rodada ${sessao.rodada}`;
+      document.getElementById('hb-tema').textContent=sessao.tema||'—';
+      renderTurno(sessao,(personagens||[]).filter(p=>p.tipo==='jogador'));
+      
+      const st = document.getElementById('hb-status');
+      if(sessao.fase === 'aguardando' || sessao.fase === 'ia_pensando') {
+        st.innerHTML = '🟢 Ativa'; st.style.color = 'var(--green)'; st.style.borderColor = 'var(--green)';
+      } else { st.innerHTML = '⏹️ Parado'; st.style.color = 'var(--muted)'; st.style.borderColor = 'var(--border)'; }
+    }
+
+    if(personagens)renderPersonagens(personagens);
+
+    if(msgs&&msgs.length){
+      const log=document.getElementById('log');
+      msgs.forEach(m=>{
+        aposId=Math.max(aposId,m.id);
+        const div=document.createElement('div');
+        div.className='lm '+(m.tipo==='mestre'?'lm-m':'lm-j');
+        div.innerHTML=`<div class="lm-a">${m.remetente}</div>${m.texto}`;
+        log.appendChild(div);
+      });
+      log.scrollTop=log.scrollHeight;
+    }
+  }catch(e){}
+}
+
+// ── RENDER PERSONAGENS ───────────────────────────
+function renderPersonagens(list){
+  ultPersonagens=list;
+  const c=document.getElementById('lista-pers');
+  const ids=list.map(p=>`p${p.id}`);
+
+  c.querySelectorAll('.pc').forEach(el=>{
+    if(!ids.includes(el.id)){el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);}
+  });
+
+  if(!list.length){ if(!document.getElementById('p-vazio')) c.innerHTML='<div id="p-vazio" style="color:var(--hint);font-size:13px;text-align:center;padding:20px">Nenhum personagem ainda...</div>'; return; }
+  const empty=document.getElementById('p-vazio'); if(empty) empty.remove();
+
+  list.forEach(p=>{
+    const ehJ=p.tipo==='jogador';
+    let card=document.getElementById(`p${p.id}`);
+
+    if(!card){
+      card=document.createElement('div');
+      card.id=`p${p.id}`;
+      card.className='pc'+(ehJ?'':(p.subtipo==='npc'?' pc-story':' npc'));
+      const meta=ehJ?`${p.raca||'Humano'} · ${p.classe||'Guerreiro'} <br><span style="color:var(--gold)">FOR ${p.forca} · DES ${p.destreza} · INT ${p.inteligencia} · INI ${p.iniciativa}</span>`: 
+                 `<span style="color:var(--purple)">${p.subtipo==='npc'?'📜 História':'👾 Monstro'}</span> · ${p.nivel||'Normal'}`;
+      
+      const bgLine=p.background?`<div class="pc-bg">${p.background.substring(0,55)}${p.background.length>55?'…':''}</div>`:'';
+      card.innerHTML=`
+        <div class="pc-top">
+          <div>
+            <div class="pc-nome">${p.nome}</div>
+            <div class="pc-meta">${meta}</div>
+            ${bgLine}
+          </div>
+          <div class="pc-acoes">
+            <button class="btn br" style="padding:4px 7px;font-size:11px" onclick="adj(${p.id},'hp_atual',-10)">-HP</button>
+            <button class="btn bgg" style="padding:4px 7px;font-size:11px" onclick="adj(${p.id},'hp_atual',10)">+HP</button>
+            ${ehJ?`<button class="btn bb" style="padding:4px 7px;font-size:11px" onclick="adj(${p.id},'mana_atual',-10)">-MP</button>
+                   <button class="btn bb" style="padding:4px 7px;font-size:11px" onclick="adj(${p.id},'mana_atual',10)">+MP</button>
+                   <button class="btn bgh" style="padding:4px 7px;font-size:11px" onclick="abrirModal(${p.id})">+Item</button>`:''}
+            <button class="btn bgh" style="padding:4px 7px;font-size:11px" onclick="expulsar(${p.id})">✕</button>
+          </div>
+        </div>
+        <div class="brow"><span class="blbl">HP</span><div class="bbg"><div id="hp${p.id}" class="bf ${ehJ?'fh':'fn'}"></div></div></div>
+        ${ehJ?`<div class="brow"><span class="blbl">MP</span><div class="bbg"><div id="mp${p.id}" class="bf fm"></div></div></div>`:''}
+        <div class="itens-lista" id="it${p.id}"></div>
+        <div class="efeitos-lista" id="efs${p.id}" style="margin-top:5px;display:flex;flex-wrap:wrap"></div>
+      `;
+      c.appendChild(card);
+    }
+
+    // Atualiza barras
+    const hpP=Math.max(0,(p.hp_atual/p.hp_max)*100);
+    const eh=document.getElementById(`hp${p.id}`);
+    if(eh){eh.style.width=hpP+'%';eh.textContent=`${p.hp_atual}/${p.hp_max}`;}
+    if(ehJ){
+      const mpP=Math.max(0,(p.mana_atual/p.mana_max)*100);
+      const em=document.getElementById(`mp${p.id}`);
+      if(em){em.style.width=mpP+'%';em.textContent=`${p.mana_atual}/${p.mana_max}`;}
+    }
+    card.classList.toggle('morto',p.hp_atual<=0);
+
+    // Itens
+    const elIt=document.getElementById(`it${p.id}`);
+    if(elIt&&p.itens){
+      elIt.innerHTML=p.itens.map(it=>{
+        const ico=TICOS[it.tipo]||'📦';
+        const eq=it.equipado?'<span class="ieq">eq</span>':'';
+        const bn=it.bonus_dano>0?`<span class="ibn">+${it.bonus_dano}</span>`:'';
+        return `<div class="irow"><span class="iico">${ico}</span><span class="inome">${it.nome} ${eq}</span><span class="ief">${it.efeito}</span>${bn}</div>`;
+      }).join('');
+    }
+    
+    // Efeitos
+    const elEf = document.getElementById(`efs${p.id}`);
+    if(elEf && p.efeitos) {
+      elEf.innerHTML = p.efeitos.map(e => `
+        <div class="efeito-tag" title="${e.descricao}" style="cursor:pointer;background:rgba(144,96,232,0.1);border:1px solid var(--purple);padding:2px 5px;border-radius:4px;font-size:10px;margin:2px" onclick="removerEfeito(${e.id})">
+          ✨ ${e.nome} (${e.duracao}rd) ✕
+        </div>
+      `).join('');
+    }
+  });
+}
+
+async function removerEfeito(id){
+  if(!confirm('Remover este efeito?')) return;
+  await fetch('remover_efeito.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  poll();
+}
+// ── RENDER TURNO ────────────────────────────────
+function renderTurno(s,jogadores){
+  const lista=document.getElementById('turno-lista');
+  if(!jogadores.length){lista.innerHTML='<div style="color:var(--hint);font-size:13px;text-align:center;padding:12px">Aguardando jogadores...</div>';return;}
+  lista.innerHTML='';
+  jogadores.forEach((j,i)=>{
+    const cur=j.id==s.turno_jogador_id&&s.fase==='aguardando';
+    const div=document.createElement('div');
+    div.className='ti'+(cur?' cur':'');
+    div.innerHTML=`
+      <span class="ti-n">${i+1}</span>
+      <div class="ti-dot"></div>
+      <div class="ti-info">
+        <div class="ti-nome">${j.nome}</div>
+        <div class="ti-sub">${j.raca||''} ${j.classe?'· '+j.classe:''}</div>
+      </div>
+      <span class="ti-b ${cur?'tb-a':'tb-e'}">${cur?'Agindo':'Aguarda'}</span>
+    `;
+    lista.appendChild(div);
+  });
+  if(s.fase==='ia_pensando'){
+    const d=document.createElement('div');
+    d.style.cssText='font-size:12px;color:var(--purple);text-align:center;padding:8px;margin-top:4px';
+    d.textContent='🪄 Mestre IA narrando...';
+    lista.appendChild(d);
+  }
+}
+
+// ── AÇÕES ────────────────────────────────────────
+async function adj(id,campo,val){
+  await fetch('atualizar_status.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,campo,valor:val})});
+  poll();
+}
+async function expulsar(id){
+  if(!confirm('Remover este personagem?'))return;
+  await fetch('remover_personagem.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+  poll();
+}
+async function narrar(){
+  const txt=document.getElementById('inp-nar').value.trim();
+  if(!txt)return;
+  const r=await fetch('estado.php?apos_id=0');
+  const d=await r.json();
+  const rodada=d.sessao?.rodada||1;
+  await fetch('adicionar_mensagem.php',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({rodada,remetente:'Mestre',tipo:'mestre',texto:txt})
+  });
+  document.getElementById('inp-nar').value='';
+}
+
+async function invocarIA(){
+  const btn=document.getElementById('btn-ia'),st=document.getElementById('ia-st');
+  btn.textContent='⏳ Pensando...';btn.disabled=true;
+  st.style.color='var(--hint)';st.textContent='Consultando Groq...';
+  const cena=document.getElementById('inp-cena').value.trim();
+  try{
+    const r=await fetch('ia_narrar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema:temaAtual,cena})});
+    const d=await r.json();
+    st.style.color=d.sucesso?'var(--green)':'var(--red)';
+    st.textContent=d.sucesso?'✓ Narração gerada!':'✗ '+(d.erro||'Falha');
+  }catch(e){st.style.color='var(--red)';st.textContent='✗ Erro de conexão';}
+  btn.textContent='🪄 Gerar Narração IA';btn.disabled=false;
+  setTimeout(()=>{st.textContent='';},6000);
+}
+
+async function salvarTema(){
+  const tema = document.getElementById('inp-tema').value.trim();
+  if(!tema) return alert('Digite um tema');
+  try {
+    const r = await fetch('atualizar_tema.php', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({tema})
+    });
+    const d = await r.json();
+    if(d.sucesso) alert('Tema registrado!');
+    else alert('Erro ao salvar tema: ' + (d.erro || 'falha'));
+  } catch(e) { alert('Erro de conexão ao salvar tema'); }
+}
+
+async function iniciar(){
+  const tema=document.getElementById('inp-tema').value.trim();
+  const cena=document.getElementById('inp-cena').value.trim();
+  if(!tema)return alert('Defina um tema!');
+  if(!confirm(`Iniciar com tema "${tema}"?\nJogadores são mantidos.`))return;
+  temaAtual=tema;
+  await fetch('reiniciar_jogo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const r=await fetch('ia_narrar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema,cena})});
+  const d=await r.json();
+  if(!d.sucesso)alert('Erro: '+(d.erro||'falha'));
+}
+
+async function finalizar(){
+  if(!confirm('⚠️ FINALIZAR apaga TODOS os jogadores. Confirmar?'))return;
+  await fetch('reiniciar_jogo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({completo:true})});
+  location.reload();
+}
+
+async function pularTurno(){
+  const r=await fetch('estado.php?apos_id=0');
+  const d=await r.json();
+  let tid=d.sessao?.turno_jogador_id;
+
+  // Tenta kickstart: se o turno estiver nulo, tenta pegar o primeiro jogador da lista
+  if(!tid && d.personagens) {
+    const prim = d.personagens.find(p => p.tipo === 'jogador');
+    if(prim) tid = prim.id;
+  }
+
+  if(!tid) return alert('Não há nenhum jogador na mesa para assumir o turno.');
+  if(!confirm('Deseja realmente pular o turno atual ou destravar a mesa?')) return;
+
+  try {
+    const res = await fetch('finalizar_turno.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ jogador_id: tid, tema: temaAtual })
+    });
+    const data = await res.json();
+    if(data.sucesso) {
+      poll(); // Força atualização visual imediata para o mestre
+    } else {
+      alert('Erro ao pular: ' + (data.erro || 'Falha desconhecida'));
+    }
+  } catch(e) { alert('Erro de conexão ao tentar pular turno.'); }
+}
+
+// ── MODAL ITEM ────────────────────────────────────
+function abrirModal(pid){
+  const sel=document.getElementById('mi-pers');
+  sel.innerHTML='<option value="">Selecione...</option>';
+  ultPersonagens.filter(p=>p.tipo==='jogador').forEach(p=>{
+    sel.innerHTML+=`<option value="${p.id}" ${p.id==pid?'selected':''}>${p.nome}</option>`;
+  });
+  document.getElementById('modal-item').classList.add('vis');
+}
+function fecharModal(){document.getElementById('modal-item').classList.remove('vis');}
+async function darItem(){
+  const pid=document.getElementById('mi-pers').value;
+  const nome=document.getElementById('mi-nome').value.trim();
+  if(!pid||!nome)return alert('Preencha personagem e nome');
+  await fetch('adicionar_item.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({personagem_id:+pid,nome,tipo:document.getElementById('mi-tipo').value,efeito:document.getElementById('mi-ef').value,bonus_dano:+document.getElementById('mi-bonus').value||0})});
+  fecharModal();
+  document.getElementById('mi-nome').value='';
+  document.getElementById('mi-ef').value='';
+  document.getElementById('mi-bonus').value='';
+}
+
+async function iniciarMaster() {
+  let senha = prompt('Digite a senha do Mestre: (dica: mestre123)');
+  if (!senha) { document.body.innerHTML = '<h1 style="color:red;padding:20px">Acesso Negado</h1>'; return; }
+  let res = await fetch('auth_mestre.php', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({senha}) });
+  let data = await res.json();
+  if (!data.sucesso) {
+    alert('Senha incorreta!');
+    document.body.innerHTML = '<h1 style="color:red;padding:20px">Acesso Negado</h1>';
+    return;
+  }
+  poll();
+  setInterval(poll,2500);
+}
+iniciarMaster();
+</script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RPG — Herói</title>
+<style>
+:root {
+  --ink:    #06090f; --deep:   #0c1120; --surf:   #111827;
+  --raise:  #1a2235; --border: #1e2d44; --bord2:  #263650;
+  --text:   #cdd5e8; --muted:  #6578a0; --hint:   #3a4a6a;
+  --gold:   #d4a843; --gold2:  #f0c86a;
+  --hp:     #e84040; --mp:     #3b7ef5;
+  --green:  #22c77a; --purple: #9060e8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+
+/* ── CRIAÇÃO ─────────────────────────────────── */
+#criacao{position:fixed;inset:0;background:var(--ink);overflow-y:auto;z-index:100;padding:20px}
+.c-wrap{max-width:480px;margin:0 auto;padding-bottom:40px}
+.c-logo{text-align:center;padding:24px 0 20px}
+.c-logo h1{font-size:28px;color:var(--gold);letter-spacing:3px;text-transform:uppercase}
+.c-logo p{color:var(--muted);font-size:13px;margin-top:4px}
+
+.c-sec{margin-bottom:22px}
+.c-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--hint);margin-bottom:8px}
+.c-input{width:100%;padding:13px 16px;background:var(--surf);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:16px;outline:none;transition:border-color .2s}
+.c-input:focus{border-color:var(--gold)}
+.c-textarea{width:100%;padding:12px 16px;background:var(--surf);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none;resize:none;min-height:72px;font-family:inherit;transition:border-color .2s}
+.c-textarea:focus{border-color:var(--gold)}
+.c-textarea::placeholder,.c-input::placeholder{color:var(--hint)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+.opc{background:var(--surf);border:1.5px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;gap:3px}
+.opc:hover{border-color:var(--bord2)}
+.opc.on{border-color:var(--gold);background:rgba(212,168,67,.08)}
+.opc input[type=radio]{display:none}
+.opc-ico{font-size:20px}
+.opc-nome{font-size:13px;font-weight:600}
+.opc-stat{font-size:10px;color:var(--gold)}
+.opc-desc{font-size:11px;color:var(--muted);line-height:1.4}
+
+.preview-itens{margin-top:10px;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;border:1px solid var(--border)}
+.preview-lbl{font-size:10px;color:var(--hint);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.preview-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11px;padding:3px 8px;background:rgba(144,96,232,.12);border:1px solid rgba(144,96,232,.25);color:#c4b5fd;border-radius:5px}
+
+.c-btn{width:100%;padding:16px;background:var(--gold);color:#1a0e00;border:none;border-radius:12px;font-weight:700;font-size:17px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:opacity .2s;margin-top:8px}
+.c-btn:hover{opacity:.88}
+
+/* ── JOGO ────────────────────────────────────── */
+#jogo{display:none;height:100vh;flex-direction:column}
+#jogo.vis{display:flex}
+
+/* Header fixo */
+#hdr{background:var(--deep);border-bottom:1px solid var(--border);padding:10px 16px;flex-shrink:0}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hdr-nome{font-size:18px;font-weight:700;color:var(--gold)}
+.hdr-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.hdr-sair{background:none;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer}
+.hdr-morto{background:var(--hp);color:white;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:bold;margin-left:8px;display:none}
+.barra-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.barra-lbl{font-size:10px;color:var(--hint);width:20px;font-weight:700}
+.barra-bg{flex:1;height:16px;background:rgba(0,0,0,.6);border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.barra-f{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:9px;font-weight:700;color:white;transition:width .6s ease;min-width:30px}
+.f-hp{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+.f-mp{background:linear-gradient(90deg,#1d4ed8,#3b82f6)}
+
+/* Turno */
+#turno-bar{padding:10px 16px;background:var(--surf);border-bottom:1px solid var(--border);flex-shrink:0;transition:background .4s}
+#turno-bar.meu{background:rgba(34,199,122,.08);border-bottom-color:rgba(34,199,122,.3)}
+.turno-titulo{font-size:13px;font-weight:700;margin-bottom:6px}
+.turno-titulo.ativo{color:var(--green)}
+.turno-titulo.espera{color:var(--muted)}
+.turno-jogadores{display:flex;gap:6px;flex-wrap:wrap}
+.tj{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:16px;font-size:11px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.tj.cur{background:rgba(34,199,122,.15);border-color:rgba(34,199,122,.4);color:var(--green)}
+.tj.eu{border-color:var(--gold);color:var(--gold)}
+.tj-dot{width:6px;height:6px;border-radius:50%;background:var(--hint)}
+.tj.cur .tj-dot{background:var(--green);box-shadow:0 0 5px var(--green)}
+.rodada-n{font-size:10px;color:var(--hint);margin-top:4px}
+
+/* Conteúdo rolável */
+#conteudo{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+#conteudo::-webkit-scrollbar{width:3px}
+#conteudo::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.sec{padding:12px 16px;border-bottom:1px solid var(--border)}
+.sec-ttl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--hint);margin-bottom:8px;font-weight:700}
+
+/* Log */
+#log{height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#log::-webkit-scrollbar{width:3px}
+#log::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.lm{padding:7px 10px;border-radius:7px;font-size:13px;line-height:1.5;border-left:3px solid transparent}
+.lm-mestre{background:rgba(212,168,67,.07);border-color:var(--gold);color:#f8e0a8}
+.lm-jogador{background:rgba(34,199,122,.06);border-color:rgba(34,199,122,.4);color:#b0f0d4}
+.lm-autor{font-size:10px;opacity:.6;font-weight:700;margin-bottom:2px}
+
+/* Inventário */
+.inv-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid var(--border);margin-bottom:5px;cursor:pointer;transition:all .2s}
+.inv-item:hover{border-color:var(--bord2)}
+.inv-item.selected{border-color:var(--gold);background:rgba(212,168,67,0.1);box-shadow:0 0 8px rgba(212,168,67,0.2)}
+.inv-ico{font-size:15px;width:22px;text-align:center}
+.inv-nome{font-size:13px;font-weight:600;flex:1}
+.inv-efeito{font-size:11px;color:var(--muted)}
+.inv-bonus{font-size:11px;color:var(--gold);font-weight:700}
+.inv-eq{font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(34,199,122,.12);color:var(--green)}
+
+/* Inimigos na Tela do Jogador */
+.enemy-card{background:rgba(232,64,64,0.05);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;transition:all 0.2s;cursor:pointer}
+.enemy-card.selected{border-color:var(--red);background:rgba(232,64,64,0.15);box-shadow:0 0 10px rgba(232,64,64,0.2)}
+.enemy-info{display:flex;justify-content:space-between;margin-bottom:6px}
+.enemy-nome{font-size:13px;font-weight:700;color:var(--text)}
+.enemy-tipo{font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:bold}
+.t-npc{color:var(--purple)} .t-monstro{color:var(--hp)}
+.enemy-hp-text{font-size:10px;color:var(--muted)}
+.enemy-hp-bar{height:6px;background:rgba(0,0,0,0.4);border-radius:3px;overflow:hidden}
+.enemy-hp-fill{height:100%;background:linear-gradient(90deg,#991b1b,#ef4444);transition:width 0.4s ease}
+.enemy-dead{opacity:0.5;filter:grayscale(1)}
+.target-badge{font-size:9px;background:var(--red);color:white;padding:2px 5px;border-radius:4px;display:none;text-transform:uppercase;font-weight:bold}
+.selected .target-badge{display:inline-block}
+
+.efeito-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;background:rgba(144,96,232,0.15);border:1px solid var(--purple);color:#c4b5fd;border-radius:4px;font-size:10px;margin:2px}
+.ef-dur{font-weight:bold;background:var(--purple);color:white;padding:0 4px;border-radius:3px}
+
+/* Mini Box de Informações (Mobile Friendly) */
+#info-box{position:fixed;bottom:140px;left:20px;right:20px;background:var(--surf);border:1.5px solid var(--gold);border-radius:12px;padding:15px;display:none;z-index:300;box-shadow:0 8px 30px rgba(0,0,0,0.8);animation:fi .2s ease;cursor:pointer}
+#info-box.vis{display:block}
+#info-ttl{font-size:14px;font-weight:700;color:var(--gold);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+#info-ttl::after{content:'✕';font-size:12px;opacity:0.5}
+#info-desc{font-size:13px;color:var(--text);line-height:1.5}
+#info-dur{font-size:11px;color:var(--purple);margin-top:8px;font-weight:700}
+
+/* Footer ação */
+#footer{background:var(--deep);border-top:1px solid var(--border);padding:12px 16px;flex-shrink:0;transition:opacity .3s}
+#footer.bloq{opacity:.45}
+.dados-row{display:flex;gap:6px;margin-bottom:10px}
+.d-btn{flex:1;padding:10px 4px;background:var(--raise);border:1px solid var(--border);border-radius:8px;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;transition:background .2s}
+.d-btn:disabled{opacity:.35;cursor:not-allowed}
+.d-btn.d20{border-color:var(--gold);color:var(--gold)}
+.acao-row{display:flex;gap:8px}
+.acao-input{flex:1;padding:12px 14px;background:var(--surf);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;outline:none}
+.acao-input:focus{border-color:var(--green)}
+.acao-input:disabled{opacity:.4}
+.acao-send{padding:12px 18px;background:var(--green);border:none;border-radius:10px;color:#001a0d;font-weight:700;font-size:14px;cursor:pointer;transition:opacity .2s}
+.acao-send:disabled{background:var(--raise);color:var(--hint);cursor:not-allowed}
+#fb{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;min-height:16px}
+
+/* IA overlay */
+#ia-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+#ia-ov.vis{display:flex}
+.ia-orb{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 40% 40%,var(--purple),#3d0a80);animation:orb 2s ease-in-out infinite;box-shadow:0 0 30px rgba(144,96,232,.5)}
+@keyframes orb{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.85}}
+.ia-txt{color:var(--text);font-size:15px;font-weight:600}
+.ia-sub{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- CRIAÇÃO DE PERSONAGEM -->
+<div id="criacao">
+<div class="c-wrap">
+  <div class="c-logo">
+    <h1>⚔️ Criar Herói</h1>
+    <p>Escolha sua origem e entre na aventura</p>
+  </div>
+
+  <div class="c-sec">
+    <div class="c-lbl">Nome do herói</div>
+    <input class="c-input" type="text" id="inp-nome" placeholder="Como te chamam?" maxlength="30">
+  </div>
+
+  <div class="c-sec">
+    <div class="c-lbl">Raça</div>
+    <div class="grid3" id="grid-raca">
+      <label class="opc on" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Humano" checked>
+        <div class="opc-ico">👤</div><div class="opc-nome">Humano</div><div class="opc-stat">Atributos Balanceados</div><div class="opc-desc">Versátil</div></label>
+      <label class="opc" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Elfo">
+        <div class="opc-ico">🧝</div><div class="opc-nome">Elfo</div><div class="opc-stat">+Destreza</div><div class="opc-desc">Ágil, arcano</div></label>
+      <label class="opc" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Anão">
+        <div class="opc-ico">⛏️</div><div class="opc-nome">Anão</div><div class="opc-stat">+Força e HP</div><div class="opc-desc">Resistente</div></label>
+      <label class="opc" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Orc">
+        <div class="opc-ico">💪</div><div class="opc-nome">Orc</div><div class="opc-stat">+Força</div><div class="opc-desc">Brutal</div></label>
+      <label class="opc" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Halfling">
+        <div class="opc-ico">🍀</div><div class="opc-nome">Halfling</div><div class="opc-stat">+Sorte/Iniciativa</div><div class="opc-desc">Sortudo</div></label>
+      <label class="opc" onclick="sel(this,'raca')"><input type="radio" name="raca" value="Draconato">
+        <div class="opc-ico">🐉</div><div class="opc-nome">Draconato</div><div class="opc-stat">+Força e Magia</div><div class="opc-desc">Sopro arcano</div></label>
+    </div>
+  </div>
+
+  <div class="c-sec">
+    <div class="c-lbl">Classe</div>
+    <div class="grid2" id="grid-classe">
+      <label class="opc on" onclick="sel(this,'classe');prvItens('Guerreiro')"><input type="radio" name="classe" value="Guerreiro" checked>
+        <div class="opc-ico">⚔️</div><div class="opc-nome">Guerreiro</div><div class="opc-desc">Mestre do combate</div></label>
+      <label class="opc" onclick="sel(this,'classe');prvItens('Mago')"><input type="radio" name="classe" value="Mago">
+        <div class="opc-ico">🔮</div><div class="opc-nome">Mago</div><div class="opc-desc">Feiticeiro arcano</div></label>
+      <label class="opc" onclick="sel(this,'classe');prvItens('Ladino')"><input type="radio" name="classe" value="Ladino">
+        <div class="opc-ico">🗡️</div><div class="opc-nome">Ladino</div><div class="opc-desc">Furtivo e preciso</div></label>
+      <label class="opc" onclick="sel(this,'classe');prvItens('Paladino')"><input type="radio" name="classe" value="Paladino">
+        <div class="opc-ico">🛡️</div><div class="opc-nome">Paladino</div><div class="opc-desc">Guerreiro sagrado</div></label>
+      <label class="opc" onclick="sel(this,'classe');prvItens('Ranger')"><input type="radio" name="classe" value="Ranger">
+        <div class="opc-ico">🏹</div><div class="opc-nome">Ranger</div><div class="opc-desc">Caçador mestre</div></label>
+      <label class="opc" onclick="sel(this,'classe');prvItens('Bárbaro')"><input type="radio" name="classe" value="Bárbaro">
+        <div class="opc-ico">🪓</div><div class="opc-nome">Bárbaro</div><div class="opc-desc">Fúria selvagem</div></label>
+    </div>
+    <div class="preview-itens">
+      <div class="preview-lbl">Itens iniciais</div>
+      <div class="preview-tags" id="prv-itens">
+        <span class="tag">⚔️ Espada Longa</span><span class="tag">🛡️ Escudo de Ferro</span><span class="tag">🧪 Poção de Cura</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="c-sec">
+    <div class="c-lbl">História (opcional)</div>
+    <textarea class="c-textarea" id="inp-bg" placeholder="De onde você vem? O que te trouxe até aqui?"></textarea>
+  </div>
+
+  <button class="c-btn" onclick="entrar()">⚔️ ENTRAR NA AVENTURA</button>
+</div>
+</div>
+
+<!-- OVERLAY IA -->
+<div id="ia-ov">
+  <div class="ia-orb"></div>
+  <div class="ia-txt">O Mestre está narrando...</div>
+  <div class="ia-sub">O destino da rodada está sendo tecido</div>
+</div>
+
+<!-- JOGO -->
+<div id="jogo">
+  <div id="hdr">
+    <div class="hdr-top">
+      <div>
+        <div class="hdr-nome"><span id="u-nome">Herói</span> <span id="bad-morto" class="hdr-morto">MORTO</span></div>
+        <div class="hdr-meta" id="hdr-meta"></div>
+        <div style="font-size:10px;color:var(--gold);margin-top:4px;" id="u-atributos"></div>
+      </div>
+      <button class="hdr-sair" onclick="sair()">Sair</button>
+    </div>
+    <div id="meus-efeitos" style="margin-bottom:8px; display:flex; flex-wrap:wrap; gap:4px;"></div>
+    <div class="barra-row"><span class="barra-lbl">HP</span><div class="barra-bg"><div id="b-hp" class="barra-f f-hp" style="width:100%">—</div></div></div>
+    <div class="barra-row"><span class="barra-lbl">MP</span><div class="barra-bg"><div id="b-mp" class="barra-f f-mp" style="width:100%">—</div></div></div>
+  </div>
+
+  <!-- BOX DE INFO DINÂMICO -->
+  <div id="info-box" onclick="this.classList.remove('vis')">
+    <div id="info-ttl"></div>
+    <div id="info-desc"></div>
+    <div id="info-dur"></div>
+  </div>
+
+  <div id="turno-bar" class="aguardando">
+    <div class="turno-titulo espera" id="t-titulo">Aguardando...</div>
+    <div class="turno-jogadores" id="t-lista"></div>
+    <div class="rodada-n" id="t-rodada"></div>
+  </div>
+
+  <div id="conteudo">
+    <div class="sec">
+      <div class="sec-ttl">⚔️ Batalha (Inimigos)</div>
+      <div id="lista-inimigos"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-ttl">📜 Narrativa</div>
+      <div id="log"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-ttl">🎒 Inventário</div>
+      <div id="inventario"><div style="color:var(--hint);font-size:13px">Carregando...</div></div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="dados-row">
+      <button class="d-btn" onclick="dado(4)" disabled id="d4">D4</button>
+      <button class="d-btn" onclick="dado(6)" disabled id="d6">D6</button>
+      <button class="d-btn" onclick="dado(8)" disabled id="d8">D8</button>
+      <button class="d-btn" onclick="dado(10)" disabled id="d10">D10</button>
+      <button class="d-btn" onclick="dado(12)" disabled id="d12">D12</button>
+      <button class="d-btn d20" onclick="dado(20)" disabled id="d20">D20</button>
+    </div>
+    <div class="acao-row">
+      <input class="acao-input" type="text" id="inp-acao" placeholder="O que você faz?" disabled onkeydown="if(event.key==='Enter')agir()">
+      <button class="acao-send" id="btn-send" onclick="agir()" disabled>AGIR</button>
+      <button class="acao-send" id="btn-fim-turno" onclick="finalizarTurno()" style="background:var(--purple);color:white;font-size:11px;padding:12px 10px" disabled>FIM TURNO</button>
+    </div>
+    <div id="fb"></div>
+  </div>
+</div>
+
+<script>
+const KITS={
+  Guerreiro:['⚔️ Espada Longa','🛡️ Escudo de Ferro','🧪 Poção de Cura'],
+  Mago:['🪄 Cajado Arcano','📖 Tomo de Feitiços','💧 Poção de Mana'],
+  Ladino:['🗡️ Adaga de Sombra','🧥 Capa Escura','☠️ Veneno'],
+  Paladino:['🔨 Maça Sagrada','🛡️ Armadura de Placa','✨ Símbolo Sagrado'],
+  Ranger:['🏹 Arco Longo','🔪 Faca de Caça','🪤 Armadilha'],
+  Bárbaro:['🪓 Machado de Guerra','🐻 Pele de Urso','🍷 Poção de Fúria']
+};
+const TICOS={arma:'⚔️',armadura:'🛡️',consumivel:'🧪',especial:'✨',item:'📦'};
+
+let pid=null,pnome='',ptema='Fantasia Medieval',alvoId=null,itemNomeSel=null;
+let aposId=0,ehMeuTurno=false,logInit=false, personagensGeral=[];
+
+function sel(el,grupo){
+  el.closest('.grid2,.grid3').querySelectorAll('.opc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  el.querySelector('input').checked=true;
+}
+function prvItens(cls){
+  document.getElementById('prv-itens').innerHTML=(KITS[cls]||[]).map(i=>`<span class="tag">${i}</span>`).join('');
+}
+
+// ── ENTRAR ──────────────────────────────────────
+async function entrar(){
+  const nome=document.getElementById('inp-nome').value.trim();
+  if(!nome)return alert('Dê um nome ao seu herói!');
+  const raca=document.querySelector('input[name=raca]:checked')?.value||'Humano';
+  const classe=document.querySelector('input[name=classe]:checked')?.value||'Guerreiro';
+  const bg=document.getElementById('inp-bg').value.trim();
+  try{
+    const r=await fetch('entrar_jogo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,raca,classe,background:bg})});
+    const d=await r.json();
+    if(!d.sucesso)return alert(d.erro||'Erro ao entrar');
+    pid=d.id; pnome=d.nome;
+    localStorage.setItem('rpg',JSON.stringify({id:pid,nome:pnome,raca,classe}));
+    if(document.getElementById('u-nome')) document.getElementById('u-nome').textContent=pnome;
+    document.getElementById('hdr-meta').textContent=`${raca} · ${classe}`;
+    document.getElementById('criacao').style.display='none';
+    document.getElementById('jogo').classList.add('vis');
+    iniciar();
+  }catch(e){alert('Erro de conexão');}
+}
+
+// ── AUTO-LOGIN ───────────────────────────────────
+window.onload=()=>{
+  const s=localStorage.getItem('rpg');
+  if(s){
+    const d=JSON.parse(s);
+    pid=Number(d.id); pnome=d.nome;
+    if(document.getElementById('u-nome')) document.getElementById('u-nome').textContent=pnome;
+    document.getElementById('hdr-meta').textContent=`${d.raca||''} · ${d.classe||''}`;
+    document.getElementById('criacao').style.display='none';
+    document.getElementById('jogo').classList.add('vis');
+    iniciar();
+  }
+};
+
+async function sair(){
+  if(!confirm('Sair da partida?'))return;
+  try{await fetch('remover_personagem.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:pid})});}catch(e){}
+  localStorage.removeItem('rpg');
+  location.reload();
+}
+
+// ── POLLING UNIFICADO ───────────────────────────
+async function poll(){
+  if(!pid)return;
+  try{
+    const r=await fetch(`estado.php?apos_id=${aposId}`);
+    if(!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d=await r.json();
+    if(d.erro) {
+      console.warn("Aviso do Servidor:", d.erro);
+      return;
+    }
+    processar(d);
+  }catch(e){
+    console.error("Falha na sincronização (polling):", e);
+  }
+}
+
+function processar(d){
+  const {sessao,personagens,msgs}=d;
+  personagensGeral = personagens || [];
+  
+  // Limpa os estados de "Carregando" na primeira resposta do servidor
+  if(!logInit){
+    const lg = document.getElementById('log');
+    const iv = document.getElementById('inventario');
+    if(lg) lg.innerHTML = '';
+    if(iv) iv.innerHTML = '';
+    logInit = true;
+  }
+
+  const eu=personagensGeral.find(p=>Number(p.id)===Number(pid));
+
+  // Se temos um ID local mas ele não consta na lista do servidor, o banco foi resetado.
+  // Adicionamos checagem de array e tamanho para evitar deslogar em caso de erro parcial de resposta.
+  if(pid && Array.isArray(personagens) && personagens.length > 0 && !eu) { 
+    sair(true); 
+    return; 
+  }
+
+  // HP/MP
+  if(eu){
+    const estaMorto = eu.hp_atual <= 0;
+    const badMorto = document.getElementById('bad-morto');
+    if(badMorto) badMorto.style.display = estaMorto ? 'inline-block' : 'none';
+
+    const hpP=Math.max(0,(eu.hp_atual/eu.hp_max)*100);
+    const mpP=Math.max(0,(eu.mana_atual/eu.mana_max)*100);
+    const bh=document.getElementById('b-hp');
+    if(bh) { bh.style.width=hpP+'%'; bh.textContent=`${eu.hp_atual}/${eu.hp_max}`; }
+    
+    const bm=document.getElementById('b-mp');
+    if(bm) { bm.style.width=mpP+'%'; bm.textContent=`${eu.mana_atual}/${eu.mana_max}`; }
+    
+    const attrDiv=document.getElementById('u-atributos');
+    if(attrDiv) { attrDiv.innerHTML = `FOR ${eu.forca} · DES ${eu.destreza} · INT ${eu.inteligencia} · INI ${eu.iniciativa}`; }
+    
+    renderInv(eu.itens||[]);
+    
+    // Renderiza efeitos do jogador
+    const efDiv = document.getElementById('meus-efeitos');
+    if(efDiv) {
+      if(eu.efeitos && eu.efeitos.length > 0) {
+        efDiv.innerHTML = eu.efeitos.map(e => `
+          <span class="efeito-tag" onclick="mostrarInfo('✨ ${e.nome.replace(/'/g, "\\'")}', '${(e.descricao || 'Sem descrição').replace(/'/g, "\\'")}', ${e.duracao})">
+            ✨ ${e.nome} <span class="ef-dur">${e.duracao}</span>
+          </span>`).join('');
+      } else { efDiv.innerHTML = ''; }
+    }
+  }
+
+  // Renderiza Inimigos
+  const inimigos = (personagens || []).filter(p => p.tipo && p.tipo.toLowerCase() === 'npc');
+  renderInimigos(inimigos);
+
+  // Turno
+  if(sessao){
+    const jogadores=(personagens||[]).filter(p=>p.tipo==='jogador');
+    ehMeuTurno=(sessao.turno_jogador_id==pid && sessao.fase==='aguardando');
+    ptema=sessao.tema||ptema;
+    renderTurno(sessao,jogadores);
+    habilitarAcoes(ehMeuTurno && sessao.fase==='aguardando' && (eu ? eu.hp_atual > 0 : false));
+
+    // IA pensando
+    const iaOv=document.getElementById('ia-ov');
+    if(sessao.fase==='ia_pensando')iaOv.classList.add('vis');
+    else iaOv.classList.remove('vis');
+  }
+
+  // Mensagens
+  if(msgs&&msgs.length){
+    const log=document.getElementById('log');
+    msgs.forEach(m=>{
+      aposId=Math.max(aposId,m.id);
+      const div=document.createElement('div');
+      div.className='lm '+(m.tipo==='mestre'?'lm-mestre':'lm-jogador');
+      div.innerHTML=`<div class="lm-autor">${m.remetente}</div>${m.texto}`;
+      log.appendChild(div);
+      if(log.children.length>60)log.firstChild.remove();
+    });
+    log.scrollTop=log.scrollHeight;
+  }
+}
+
+function renderInimigos(list){
+  const c = document.getElementById('lista-inimigos');
+  if(!list.length){ c.innerHTML = '<div style="color:var(--hint);font-size:13px">Nenhum inimigo à vista...</div>'; return; }
+  
+  c.innerHTML = list.map(p => {
+    const hpP = Math.max(0, (p.hp_atual / p.hp_max) * 100);
+    const isDead = p.hp_atual <= 0;
+    const isSelected = alvoId === p.id;
+    const labelTipo = p.subtipo === 'npc' ? '📜 História' : '👾 Monstro';
+    
+    return `
+      <div class="enemy-card ${isDead?'enemy-dead':''} ${isSelected?'selected':''}" onclick="selecionarAlvo(${p.id}, ${isDead})">
+        <div class="enemy-info">
+          <span class="enemy-nome">${p.nome} ${isDead?'(Morto)':''} <br> 
+            <span class="enemy-tipo ${p.subtipo==='npc'?'t-npc':'t-monstro'}">${labelTipo} · ${p.nivel || 'Normal'}</span></span>
+          <span class="target-badge">Alvo</span>
+          <span class="enemy-hp-text">${p.hp_atual}/${p.hp_max}</span>
+        </div>
+        <div class="enemy-hp-bar">
+          <div class="enemy-hp-fill" style="width:${hpP}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function selecionarAlvo(id, isDead){
+  if(isDead) return;
+  alvoId = (alvoId === id) ? null : id; // Toggle seleção
+  setFb(alvoId ? '🎯 Alvo selecionado!' : 'Alvo desmarcado');
+  poll(); // Força re-render imediato
+}
+
+function renderTurno(s,jogadores){
+  const bar=document.getElementById('turno-bar');
+  const tit=document.getElementById('t-titulo');
+  const lista=document.getElementById('t-lista');
+  const rod=document.getElementById('t-rodada');
+
+  if(s.fase==='ia_pensando'){
+    bar.className='';
+    tit.className='turno-titulo espera';
+    tit.textContent='🪄 Mestre IA narrando...';
+    rod.textContent=`Rodada ${s.rodada}`;
+    return;
+  }
+  if(s.fase==='lobby'){
+    tit.className='turno-titulo espera';
+    tit.textContent='⏳ Aguardando início da sessão...';
+    rod.textContent='';
+    lista.innerHTML='';
+    return;
+  }
+
+  const turnoAtual=jogadores.find(j=>j.id==s.turno_jogador_id);
+  if(ehMeuTurno){
+    bar.className='meu';
+    tit.className='turno-titulo ativo';
+    tit.textContent='⚔️ É O SEU TURNO — Age agora!';
+  }else{
+    bar.className='';
+    tit.className='turno-titulo espera';
+    tit.textContent=turnoAtual?`⏳ Turno de ${turnoAtual.nome}...`:'⏳ Aguardando...';
+  }
+  rod.textContent=`Rodada ${s.rodada}`;
+
+  lista.innerHTML='';
+  jogadores.forEach(j=>{
+    const cur=j.id==s.turno_jogador_id;
+    const eu=j.id==pid;
+    const div=document.createElement('div');
+    div.className='tj'+(cur?' cur':'')+(eu&&!cur?' eu':'');
+    div.innerHTML=`<div class="tj-dot"></div>${j.nome}${eu?' (você)':''}`;
+    lista.appendChild(div);
+  });
+}
+
+function renderInv(itens){
+  const c=document.getElementById('inventario');
+  if(!itens.length){c.innerHTML='<div style="color:var(--hint);font-size:13px">Sem itens</div>';return;}
+  c.innerHTML=itens.map(it=>{
+    const ico=TICOS[it.tipo]||'📦';
+    const eq=it.equipado?'<span class="inv-eq">equipado</span>':'';
+    const bonus=it.bonus_dano>0?`<span class="inv-bonus">+${it.bonus_dano}</span>`:'';
+    const isSelected = itemNomeSel === it.nome;
+    return `<div class="inv-item ${isSelected?'selected':''}" onclick="selecionarItem('${it.nome.replace(/'/g, "\\'")}')">
+      <span class="inv-ico">${ico}</span>
+      <div style="flex:1">
+        <div class="inv-nome">${it.nome} ${eq}</div>
+        <div class="inv-efeito">${it.efeito}</div>
+      </div>
+      ${bonus}
+    </div>`;
+  }).join('');
+}
+
+function habilitarAcoes(on){
+  const ids=['inp-acao','btn-send','btn-fim-turno','d4','d6','d8','d10','d12','d20'];
+  ids.forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=!on;});
+  document.getElementById('footer').classList.toggle('bloq',!on);
+}
+
+function mostrarInfo(titulo, desc, duracao = null) {
+  document.getElementById('info-ttl').textContent = titulo;
+  document.getElementById('info-desc').textContent = desc;
+  const durEl = document.getElementById('info-dur');
+  durEl.textContent = duracao ? `Duração: ${duracao} rodada(s)` : '';
+  document.getElementById('info-box').classList.add('vis');
+}
+
+function selecionarItem(nome){
+  itemNomeSel = (itemNomeSel === nome) ? null : nome;
+  setFb(itemNomeSel ? `🎒 Pronto para usar: ${nome}` : 'Item desmarcado');
+  poll(); // Força re-render para mostrar seleção
+}
+
+// ── AGIR ────────────────────────────────────────
+async function agir(){
+  if(!ehMeuTurno)return;
+  
+  const eu = personagensGeral.find(p => Number(p.id) === Number(pid));
+  if(eu && eu.hp_atual <= 0) {
+    setFb('❌ Você está caído e não pode agir!');
+    return;
+  }
+
+  const txt=document.getElementById('inp-acao').value.trim();
+  // Permite agir se houver texto digitado OU um item selecionado no inventário
+  if(!txt && !itemNomeSel) return;
+  
+  // Monta o prefixo de contexto para a IA
+  let prefixo = "";
+  let acaoBase = txt;
+
+  if(itemNomeSel) {
+    prefixo += `[Usa Item: ${itemNomeSel}] `;
+    if (!txt) acaoBase = `Usa ${itemNomeSel}`; // Se não digitou nada, a ação é usar o item
+  }
+
+  if(alvoId) {
+    const oAlvo = personagensGeral.find(p => Number(p.id) === Number(alvoId));
+    if(oAlvo) {
+      prefixo += `[Alvo: ${oAlvo.nome}] `;
+    }
+  }
+
+  const acaoFinal = prefixo + (acaoBase || "Realiza uma ação de combate");
+
+  try {
+    // Enviamos a ação para o log de mensagens
+    // Nota: Alterado para adicionar_mensagem.php para manter consistência com o painel do mestre
+    const r = await fetch('adicionar_mensagem.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ 
+        texto: acaoFinal, 
+        remetente: pnome, 
+        tipo: 'jogador',
+        rodada: Number(document.getElementById('t-rodada').textContent.replace(/\D/g,'')) || 1
+      })
+    });
+    const d = await r.json();
+    if (d.sucesso) {
+       document.getElementById('inp-acao').value='';
+       itemNomeSel = null; // Limpa seleção após agir
+       alvoId = null; // Limpa o alvo selecionado após agir
+       setFb('✓ Ação enviada!');
+    }
+  } catch(e) { setFb('❌ Erro ao enviar'); }
+}
+
+async function finalizarTurno(pularConfirmacao = false) {
+  if(!ehMeuTurno) return;
+  if (!pularConfirmacao && !confirm('Deseja encerrar seu turno e passar para o próximo?')) return;
+  
+  habilitarAcoes(false);
+  setFb('⏳ Finalizando turno...');
+  try {
+    const r = await fetch('finalizar_turno.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ jogador_id: pid, tema: ptema })
+    });
+    const d = await r.json();
+    if(!d.sucesso) {
+      setFb('❌ ' + (d.erro || 'Erro'));
+      habilitarAcoes(true);
+    } else {
+      setFb('✓ Turno finalizado!');
+    }
+  } catch(e) { setFb('❌ Erro de conexão'); habilitarAcoes(true); }
+  setTimeout(()=>setFb(''), 4000);
+}
+
+function dado(f){
+  if(!ehMeuTurno)return;
+  const r=Math.floor(Math.random()*f)+1;
+  const s=r===f?' 🌟 CRÍTICO!':r===1?' 💀 FALHA!':'';
+  document.getElementById('inp-acao').value=`rolou D${f} → ${r}${s}`;
+  setFb(`D${f}: ${r}${s}`);
+}
+
+function setFb(t){document.getElementById('fb').textContent=t;}
+
+function iniciar(){
+  if (!!window.EventSource) {
+    const source = new EventSource(`estado.php?apos_id=${aposId}`);
+    source.onmessage = (e) => {
+      const d = JSON.parse(e.data);
+      processar(d);
+    };
+    source.onerror = () => {
+      console.warn("SSE falhou, tentando reconectar...");
+    };
+  } else {
+    // Fallback para Polling tradicional se SSE não estiver disponível
+    poll(); setInterval(poll, 2000);
+  }
+}
+</script>
+</body>
+</html>

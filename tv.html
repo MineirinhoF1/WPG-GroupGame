@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG — TV</title>
+<style>
+:root{
+  --ink:#04060b;--deep:#080d18;--surf:#0e1525;
+  --text:#cdd5e8;--muted:#6578a0;--hint:#2a3a58;
+  --gold:#d4a843;--gold2:#f0c86a;
+  --hp:#ef4444;--mp:#3b82f6;--npc:#9060e8;
+  --green:#22c77a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:'Georgia',serif}
+
+/* LAYOUT PRINCIPAL */
+.layout{display:grid;grid-template-columns:260px 1fr 260px;grid-template-rows:1fr 64px;height:100vh;gap:0}
+
+/* PAINÉIS LATERAIS */
+.side{padding:20px 16px;display:flex;flex-direction:column;gap:0;overflow:hidden;border-right:1px solid var(--hint)}
+.side:last-child{border-right:none;border-left:1px solid var(--hint)}
+.side-ttl{font-family:'Segoe UI',system-ui,sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--hint)}
+
+/* PERSONAGEM CARD */
+.pc{margin-bottom:14px;animation:fi .5s ease}
+.pc-nome{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.pc-raca{font-size:10px;color:var(--muted)}
+.pc-ativo{color:var(--gold2)}
+.pc-ativo::before{content:'⚔️ ';font-size:11px}
+.brow{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.blbl{font-size:9px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--hint);width:16px;font-weight:700}
+.bbg{flex:1;height:12px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.bf{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:8px;font-weight:700;font-family:'Segoe UI',system-ui,sans-serif;color:white;transition:width .8s ease;min-width:22px}
+.fh{background:linear-gradient(90deg,#991b1b,#ef4444)}
+.fm{background:linear-gradient(90deg,#1e40af,#3b82f6)}
+.fn{background:linear-gradient(90deg,#5b21b6,#9060e8)}
+.dmg-flash{animation:dmg .4s ease}
+@keyframes dmg{0%{background:rgba(239,68,68,.4)}100%{background:transparent}}
+
+/* CENTRO */
+.centro{display:flex;flex-direction:column;overflow:hidden;position:relative}
+
+/* FASE */
+.fase-bar{padding:10px 24px;background:rgba(0,0,0,.4);border-bottom:1px solid var(--hint);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-family:'Segoe UI',system-ui,sans-serif}
+.fase-txt{font-size:11px;color:var(--muted)}
+.fase-rod{font-size:11px;color:var(--hint)}
+.fase-ia{color:var(--gold);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+/* LOG NARRATIVA */
+.nar-wrap{flex:1;overflow:hidden;padding:28px 32px 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;mask-image:linear-gradient(to bottom,transparent 0%,black 25%)}
+.msg{animation:fi .5s ease;font-size:1.15rem;line-height:1.65;transition:opacity .6s,transform .4s}
+.msg-mestre{color:var(--gold2);text-shadow:0 0 20px rgba(212,168,67,.2)}
+.msg-jogador{font-size:.95rem;color:var(--muted);font-style:italic;border-left:2px solid var(--hint);padding-left:14px;font-family:'Segoe UI',system-ui,sans-serif}
+.msg-autor{display:block;font-size:10px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--hint);font-weight:700;margin-bottom:4px;font-style:normal}
+
+/* CURSOR DIGITADOR */
+.cursor{display:inline-block;background:var(--gold);width:2px;height:1em;vertical-align:middle;margin-left:2px;animation:blink .7s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* FEED */
+.feed{grid-column:1/-1;background:rgba(0,0,0,.5);border-top:1px solid var(--hint);padding:0 20px;display:flex;align-items:center;gap:0;overflow:hidden}
+.feed-ttl{font-size:9px;font-family:'Segoe UI',system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);white-space:nowrap;padding-right:14px;border-right:1px solid var(--hint);margin-right:14px}
+.feed-scroll{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+.feed-inner{display:flex;gap:24px;animation:scroll linear infinite;white-space:nowrap}
+@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.feed-ev{font-size:11px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--muted);padding:0 8px;border-left:1px solid var(--hint)}
+.feed-ev.dmg{color:#fca5a5}
+.feed-ev.cura{color:#86efac}
+.feed-ev.dado{color:var(--gold)}
+
+/* BOTÃO ÁUDIO */
+#btn-audio{position:fixed;top:10px;right:10px;z-index:10;background:rgba(212,168,67,.2);border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:16px;font-size:11px;font-family:'Segoe UI',system-ui,sans-serif;cursor:pointer;transition:all .2s}
+#btn-audio:hover{background:rgba(212,168,67,.35)}
+
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<button id="btn-audio" onclick="ativarAudio()">🔈 Ativar Voz</button>
+
+<div class="layout">
+
+  <!-- HERÓIS -->
+  <div class="side">
+    <div class="side-ttl">⚔️ Heróis</div>
+    <div id="lista-heroes"></div>
+    
+  </div>
+
+  <!-- CENTRO -->
+  <div class="centro">
+    <div class="fase-bar">
+      <span class="fase-txt" id="fase-txt">Aguardando sessão...</span>
+      <span class="fase-rod" id="fase-rod"></span>
+    </div>
+    <div class="nar-wrap" id="nar-wrap"></div>
+  </div>
+
+  <!-- INIMIGOS -->
+  <div class="side">
+    <div class="side-ttl">👾 Inimigos</div>
+    <div id="lista-inimigos"></div>
+  </div>
+
+  <!-- FEED -->
+  <div class="feed">
+    <div class="feed-ttl">Eventos</div>
+    <div class="feed-scroll">
+      <div class="feed-inner" id="feed-inner">
+        <span class="feed-ev">Aguardando aventura...</span>
+        <span class="feed-ev">Aguardando aventura...</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let aposId=0,hpAnt={},audioOk=false,digitando=false;
+const MAX_MSGS=6;
+
+function ativarAudio(){audioOk=true;document.getElementById('btn-audio').style.display='none';falar('A aventura começa.');}
+function falar(t){if(!audioOk||!t)return;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.9;u.pitch=0.8;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}
+
+// ── TYPEWRITER ───────────────────────────────────
+let tq=[],tAtivo=false;
+function queueTypewriter(txt,el){tq.push({txt,el});if(!tAtivo)nextTW();}
+function nextTW(){
+  if(!tq.length){tAtivo=false;return;}
+  tAtivo=true;
+  const{txt,el}=tq.shift();
+  el.textContent='';
+  const cur=document.createElement('span');cur.className='cursor';el.appendChild(cur);
+  let i=0;
+  const t=setInterval(()=>{
+    cur.before(document.createTextNode(txt[i]));
+    i++;
+    if(i>=txt.length){clearInterval(t);cur.remove();setTimeout(nextTW,800);}
+  },28);
+}
+
+// ── RENDER PERSONAGENS ───────────────────────────
+function renderPers(list,turnoId){
+  const heroes=document.getElementById('lista-heroes');
+  const inimigos=document.getElementById('lista-inimigos');
+  const ids=list.map(p=>`tv${p.id}`);
+
+  [heroes,inimigos].forEach(c=>{
+    c.querySelectorAll(':scope > .pc').forEach(el=>{
+      if(!ids.includes(el.id)){el.style.opacity='0';el.style.transition='opacity .5s';setTimeout(()=>el.remove(),500);}
+    });
+  });
+
+  list.forEach(p=>{
+    const ehJ=p.tipo==='jogador';
+    const c=ehJ?heroes:inimigos;
+    let card=document.getElementById(`tv${p.id}`);
+
+    if(!card){
+      card=document.createElement('div');
+      card.id=`tv${p.id}`;
+      card.className='pc';
+      card.innerHTML=`
+        <div class="pc-nome ${p.id==turnoId&&ehJ?'pc-ativo':''}" id="tvn${p.id}">
+          ${p.nome}
+          <span class="pc-raca">${ehJ? (p.raca||'') : ` [${p.nivel||'Normal'}]`}</span>
+          ${!ehJ && p.subtipo==='npc' ? '<span style="font-size:10px;margin-left:5px">📜</span>' : ''}
+        </div>
+        <div class="brow"><span class="blbl">HP</span><div class="bbg"><div id="tvh${p.id}" class="bf ${ehJ?'fh':'fn'}"></div></div></div>
+        ${ehJ?`<div class="brow"><span class="blbl">MP</span><div class="bbg"><div id="tvm${p.id}" class="bf fm"></div></div></div>`:''}
+      `;
+      c.appendChild(card);
+    }
+
+    // Detecta dano
+    if(hpAnt[p.id]!==undefined&&p.hp_atual<hpAnt[p.id]){
+      card.classList.remove('dmg-flash');
+      void card.offsetWidth;
+      card.classList.add('dmg-flash');
+      adicionarFeedEvento(`${p.nome} perdeu ${hpAnt[p.id]-p.hp_atual} HP`,'dmg');
+    }else if(hpAnt[p.id]!==undefined&&p.hp_atual>hpAnt[p.id]){
+      adicionarFeedEvento(`${p.nome} recuperou ${p.hp_atual-hpAnt[p.id]} HP`,'cura');
+    }
+    hpAnt[p.id]=p.hp_atual;
+
+    const hpP=Math.max(0,(p.hp_atual/p.hp_max)*100);
+    const eh=document.getElementById(`tvh${p.id}`);
+    if(eh){eh.style.width=hpP+'%';eh.textContent=`${p.hp_atual}/${p.hp_max}`;}
+    if(ehJ){
+      const mpP=Math.max(0,(p.mana_atual/p.mana_max)*100);
+      const em=document.getElementById(`tvm${p.id}`);
+      if(em){em.style.width=mpP+'%';em.textContent=`${p.mana_atual}/${p.mana_max}`;}
+    }
+
+    // Destaque de turno
+    const nEl=document.getElementById(`tvn${p.id}`);
+    if(nEl)nEl.className='pc-nome '+(p.id==turnoId&&ehJ?'pc-ativo':'');
+  });
+}
+
+// ── FEED DE EVENTOS ──────────────────────────────
+const feedEvs=[];
+function adicionarFeedEvento(txt,cls=''){
+  feedEvs.push({txt,cls});
+  if(feedEvs.length>20)feedEvs.shift();
+  // Garante que o texto seja narrado ou logado de forma visível
+  console.log("Evento TV:", txt);
+  renderFeed();
+}
+function renderFeed(){
+  const inner=document.getElementById('feed-inner');
+  const duplo=[...feedEvs,...feedEvs];
+  if(feedEvs.length === 0) return;
+  inner.innerHTML=duplo.map(e=>`<span class="feed-ev ${e.cls}"> • ${e.txt}</span>`).join('');
+  const totalW=inner.scrollWidth/2;
+  inner.style.animationDuration=Math.max(10,totalW/60)+'s';
+}
+
+// ── FASE ─────────────────────────────────────────
+function atualizarFase(s,jogadores){
+  const ft=document.getElementById('fase-txt');
+  const fr=document.getElementById('fase-rod');
+  fr.textContent=`Rodada ${s.rodada}`;
+  if(s.fase==='ia_pensando'){ft.className='fase-txt fase-ia';ft.textContent='🪄 O Mestre está narrando o destino...';}
+  else if(s.fase==='aguardando'){
+    const j=jogadores.find(j=>j.id==s.turno_jogador_id);
+    ft.className='fase-txt';
+    ft.textContent=j?`⚔️ Aguardando ação de ${j.nome}...`:'Aguardando jogadores...';
+  }else{ft.className='fase-txt';ft.textContent='Aguardando início da sessão...';}
+}
+
+// ── MENSAGENS ─────────────────────────────────────
+function renderMsgs(msgs){
+  const wrap=document.getElementById('nar-wrap');
+  msgs.forEach(m=>{
+    if(m.tipo==='jogador')
+      adicionarFeedEvento(`${m.remetente}: ${m.texto.substring(0,40)}${m.texto.length>40?'…':''}`,'');
+
+    const div=document.createElement('div');
+    div.className='msg '+(m.tipo==='mestre'?'msg-mestre':'msg-jogador');
+
+    if(m.tipo==='jogador'){
+      div.innerHTML=`<span class="msg-autor">${m.remetente}</span>${m.texto}`;
+    }else{
+      // Typewriter para narração da IA/mestre
+      const autor=document.createElement('span');
+      autor.className='msg-autor';
+      autor.textContent=m.remetente;
+      div.appendChild(autor);
+      wrap.appendChild(div);
+      queueTypewriter(m.texto,div);
+      falar(m.texto);
+      if(wrap.children.length>MAX_MSGS){
+        const old=wrap.firstChild;
+        old.style.opacity='0';
+        setTimeout(()=>old.remove(),600);
+      }
+      aplicarFadeAntigos(wrap);
+      return;
+    }
+
+    wrap.appendChild(div);
+    if(wrap.children.length>MAX_MSGS){
+      const old=wrap.firstChild;
+      old.style.opacity='0';
+      setTimeout(()=>old.remove(),600);
+    }
+    aplicarFadeAntigos(wrap);
+  });
+}
+
+function aplicarFadeAntigos(wrap){
+  const children=Array.from(wrap.children);
+  children.forEach((el,i)=>{
+    const ratio=(i+1)/children.length;
+    el.style.opacity=Math.max(.15,ratio).toFixed(2);
+    el.style.transform=`scale(${(.88+ratio*.12).toFixed(3)})`;
+  });
+}
+
+// ── TV busca mensagens marcando como lidas ────────
+async function pollTV(){
+  try{
+    // Busca estado completo
+    const r1=await fetch(`estado.php?apos_id=${aposId}`);
+    const d=await r1.json();
+    if(d.erro)return;
+
+    const{sessao,personagens,msgs}=d;
+    const jogadores=(personagens||[]).filter(p=>p.tipo==='jogador');
+
+    if(sessao)atualizarFase(sessao,jogadores);
+    if(personagens)renderPers(personagens,sessao?.turno_jogador_id);
+
+    if(msgs&&msgs.length){
+      renderMsgs(msgs);
+      aposId=Math.max(...msgs.map(m=>m.id));
+      // Marca como lido para a TV não repetir via buscar_mensagens
+      await fetch('buscar_mensagens.php').catch(()=>{});
+    }
+  }catch(e){}
+}
+
+setInterval(pollTV,2000);
+pollTV();
+</script>
+</body>
+</html>

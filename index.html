@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPG Alfa — Portal</title>
+<style>
+:root {
+  --ink:    #06090f; --deep:   #0c1120; --surf:   #111827;
+  --border: #1e2d44; --text:   #cdd5e8; --gold:   #d4a843;
+  --hp:     #e84040; --purple: #9060e8; --green:  #22c77a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  background-image: radial-gradient(circle at center, var(--deep) 0%, var(--ink) 100%);
+}
+.portal-card {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  max-width: 420px;
+  width: 90%;
+  animation: fadeIn 0.8s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+h1 { 
+  color: var(--gold); 
+  letter-spacing: 4px; 
+  margin-bottom: 10px; 
+  font-size: 32px;
+  text-transform: uppercase;
+}
+.sub { color: var(--muted); font-size: 14px; margin-bottom: 40px; opacity: 0.7; }
+.nav-links { display: flex; flex-direction: column; gap: 16px; }
+.nav-btn {
+  text-decoration: none;
+  padding: 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.btn-jogador { background: var(--green); color: #001a0d; }
+.btn-mestre { background: var(--purple); color: white; }
+.btn-tv { border: 2px solid var(--gold); color: var(--gold); }
+.nav-btn:hover { transform: scale(1.03); filter: brightness(1.1); box-shadow: 0 0 20px rgba(0,0,0,0.4); }
+</style>
+</head>
+<body>
+  <div class="portal-card">
+    <h1>⚔️ RPG ALFA</h1>
+    <p class="sub">Selecione seu papel na jornada</p>
+    <div class="nav-links">
+      <a href="jogador.html" class="nav-btn btn-jogador">📱 Entrar como Jogador</a>
+      <a href="mestre.html" class="nav-btn btn-mestre">🧙 Painel do Mestre</a>
+      <a href="tv.html" class="nav-btn btn-tv">📺 Monitor da Mesa (TV)</a>
+    </div>
+  </div>
+</body>
+</html>
