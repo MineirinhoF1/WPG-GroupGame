@@ -4,35 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RPG — TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Poppins:wght@300;400;500;600&family=Jersey+25&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#04060b;--deep:#080d18;--surf:#0e1525;
-  --text:#cdd5e8;--muted:#6578a0;--hint:#2a3a58;
-  --gold:#d4a843;--gold2:#f0c86a;
-  --hp:#ef4444;--mp:#3b82f6;--npc:#9060e8;
-  --green:#22c77a;
+  --ink:#090d12;--deep:#0c1116;--surf:#131b24;
+  --text:#e4e4e4;--muted:#b7b7b7;--hint:#666;
+  --gold:#ddf247;--gold2:#97a81e;
+  --hp:#e84040;--mp:#3b7ef5;--npc:#9060e8;
+  --green:#ddf247;
+  --body-font: 'Poppins', sans-serif;
+  --heading-font: 'Barlow', sans-serif;
+  --pixel-font: 'Jersey 25', sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:'Georgia',serif}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:var(--body-font)}
+h1,h2,h3,h4,h5,h6,.side-ttl,.pc-nome,.fase-txt{font-family:var(--heading-font)}
 
 /* LAYOUT PRINCIPAL */
-.layout{display:grid;grid-template-columns:260px 1fr 260px;grid-template-rows:1fr 64px;height:100vh;gap:0}
+.layout{display:grid;grid-template-columns:260px 1fr 260px;grid-template-rows:1fr 80px;height:100vh;gap:0}
 
 /* PAINÉIS LATERAIS */
 .side{padding:20px 16px;display:flex;flex-direction:column;gap:0;overflow:hidden;border-right:1px solid var(--hint)}
 .side:last-child{border-right:none;border-left:1px solid var(--hint)}
-.side-ttl{font-family:'Segoe UI',system-ui,sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--hint)}
+.side-ttl{font-family:var(--heading-font);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid var(--hint)}
 
 /* PERSONAGEM CARD */
 .pc{margin-bottom:14px;animation:fi .5s ease}
-.pc-nome{font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.pc-nome{font-family:var(--heading-font);font-size:14px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:7px}
 .pc-raca{font-size:10px;color:var(--muted)}
 .pc-ativo{color:var(--gold2)}
 .pc-ativo::before{content:'⚔️ ';font-size:11px}
 .brow{display:flex;align-items:center;gap:7px;margin-bottom:3px}
-.blbl{font-size:9px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--hint);width:16px;font-weight:700}
+.blbl{font-size:9px;font-family:var(--heading-font);color:var(--hint);width:16px;font-weight:700}
 .bbg{flex:1;height:12px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
-.bf{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:8px;font-weight:700;font-family:'Segoe UI',system-ui,sans-serif;color:white;transition:width .8s ease;min-width:22px}
+.bf{height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:8px;font-weight:700;font-family:var(--heading-font);color:white;transition:width .8s ease;min-width:22px}
 .fh{background:linear-gradient(90deg,#991b1b,#ef4444)}
 .fm{background:linear-gradient(90deg,#1e40af,#3b82f6)}
 .fn{background:linear-gradient(90deg,#5b21b6,#9060e8)}
@@ -43,7 +48,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 .centro{display:flex;flex-direction:column;overflow:hidden;position:relative}
 
 /* FASE */
-.fase-bar{padding:10px 24px;background:rgba(0,0,0,.4);border-bottom:1px solid var(--hint);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-family:'Segoe UI',system-ui,sans-serif}
+.fase-bar{padding:10px 24px;background:rgba(0,0,0,.4);border-bottom:1px solid var(--hint);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;font-family:var(--heading-font)}
 .fase-txt{font-size:11px;color:var(--muted)}
 .fase-rod{font-size:11px;color:var(--hint)}
 .fase-ia{color:var(--gold);animation:pulse 1.4s ease-in-out infinite}
@@ -53,26 +58,27 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 .nar-wrap{flex:1;overflow:hidden;padding:28px 32px 20px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;mask-image:linear-gradient(to bottom,transparent 0%,black 25%)}
 .msg{animation:fi .5s ease;font-size:1.15rem;line-height:1.65;transition:opacity .6s,transform .4s}
 .msg-mestre{color:var(--gold2);text-shadow:0 0 20px rgba(212,168,67,.2)}
-.msg-jogador{font-size:.95rem;color:var(--muted);font-style:italic;border-left:2px solid var(--hint);padding-left:14px;font-family:'Segoe UI',system-ui,sans-serif}
-.msg-autor{display:block;font-size:10px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--hint);font-weight:700;margin-bottom:4px;font-style:normal}
+.msg-jogador{font-size:.95rem;color:var(--muted);font-style:italic;border-left:2px solid var(--hint);padding-left:14px;font-family:var(--heading-font)}
+.msg-autor{display:block;font-size:10px;font-family:var(--heading-font);color:var(--hint);font-weight:700;margin-bottom:4px;font-style:normal}
 
 /* CURSOR DIGITADOR */
 .cursor{display:inline-block;background:var(--gold);width:2px;height:1em;vertical-align:middle;margin-left:2px;animation:blink .7s step-end infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
 
 /* FEED */
-.feed{grid-column:1/-1;background:rgba(0,0,0,.5);border-top:1px solid var(--hint);padding:0 20px;display:flex;align-items:center;gap:0;overflow:hidden}
-.feed-ttl{font-size:9px;font-family:'Segoe UI',system-ui,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);white-space:nowrap;padding-right:14px;border-right:1px solid var(--hint);margin-right:14px}
-.feed-scroll{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
-.feed-inner{display:flex;gap:24px;animation:scroll linear infinite;white-space:nowrap}
-@keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.feed-ev{font-size:11px;font-family:'Segoe UI',system-ui,sans-serif;color:var(--muted);padding:0 8px;border-left:1px solid var(--hint)}
+.feed{grid-column:1/-1;background:rgba(0,0,0,.5);border-top:1px solid var(--hint);padding:8px 20px;display:flex;align-items:flex-start;gap:0;height:100%;overflow:hidden}
+.feed-ttl{font-size:9px;font-family:var(--heading-font);font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--hint);white-space:nowrap;padding-right:14px;border-right:1px solid var(--hint);margin-right:14px;margin-top:4px}
+.feed-scroll{flex:1;overflow-y:auto;height:100%;display:flex;flex-direction:column}
+.feed-scroll::-webkit-scrollbar{width:4px}
+.feed-scroll::-webkit-scrollbar-thumb{background:var(--hint);border-radius:2px}
+.feed-inner{display:flex;flex-direction:column;gap:4px;padding-right:10px}
+.feed-ev{font-size:11px;font-family:var(--heading-font);color:var(--muted)}
 .feed-ev.dmg{color:#fca5a5}
 .feed-ev.cura{color:#86efac}
 .feed-ev.dado{color:var(--gold)}
 
 /* BOTÃO ÁUDIO */
-#btn-audio{position:fixed;top:10px;right:10px;z-index:10;background:rgba(212,168,67,.2);border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:16px;font-size:11px;font-family:'Segoe UI',system-ui,sans-serif;cursor:pointer;transition:all .2s}
+#btn-audio{position:fixed;top:10px;right:10px;z-index:10;background:rgba(212,168,67,.2);border:1px solid var(--gold);color:var(--gold);padding:6px 14px;border-radius:16px;font-size:11px;font-family:var(--heading-font);cursor:pointer;transition:all .2s}
 #btn-audio:hover{background:rgba(212,168,67,.35)}
 
 @keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -80,7 +86,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 </head>
 <body>
 
-<button id="btn-audio" onclick="ativarAudio()">🔈 Ativar Voz</button>
+<button id="btn-audio" onclick="toggleAudio()">🔈 Ativar Efeitos</button>
 
 <div class="layout">
 
@@ -121,10 +127,36 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);fo
 
 <script>
 let aposId=0,hpAnt={},audioOk=false,digitando=false;
+let turnoAnteriorId=null, personagensAntigos={}, faseAnterior=null, pollInit=false;
 const MAX_MSGS=6;
 
-function ativarAudio(){audioOk=true;document.getElementById('btn-audio').style.display='none';falar('A aventura começa.');}
-function falar(t){if(!audioOk||!t)return;const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=0.9;u.pitch=0.8;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}
+// Criação dos objetos de áudio
+const somTurno = new Audio('sons/turno.mp3');
+const somAcao = new Audio('sons/acao.mp3');
+somTurno.volume = 0.5;
+somAcao.volume = 0.4;
+
+function toggleAudio(){
+  audioOk = !audioOk;
+  const btn = document.getElementById('btn-audio');
+  if(audioOk){
+    btn.textContent = '🔊 Efeitos ON';
+    btn.style.background = 'rgba(34,199,122,.2)';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    // Toca um áudio curto para destravar a política de autoplay do navegador
+    somTurno.play().catch(e => console.log('Autoplay bloqueado'));
+  } else {
+    btn.textContent = '🔈 Efeitos OFF';
+    btn.style.background = 'rgba(212,168,67,.2)';
+    btn.style.borderColor = 'var(--gold)';
+    btn.style.color = 'var(--gold)';
+  }
+}
+
+function falar(t){
+  // Voz desativada, agora usamos apenas efeitos sonoros
+}
 
 // ── TYPEWRITER ───────────────────────────────────
 let tq=[],tAtivo=false;
@@ -213,11 +245,13 @@ function adicionarFeedEvento(txt,cls=''){
 }
 function renderFeed(){
   const inner=document.getElementById('feed-inner');
-  const duplo=[...feedEvs,...feedEvs];
   if(feedEvs.length === 0) return;
-  inner.innerHTML=duplo.map(e=>`<span class="feed-ev ${e.cls}"> • ${e.txt}</span>`).join('');
-  const totalW=inner.scrollWidth/2;
-  inner.style.animationDuration=Math.max(10,totalW/60)+'s';
+  // Exibir os eventos (até 20)
+  inner.innerHTML=feedEvs.map(e=>`<span class="feed-ev ${e.cls}"> • ${e.txt}</span>`).join('');
+  
+  // Auto-scroll para o final (eventos mais recentes)
+  const scroll=document.querySelector('.feed-scroll');
+  scroll.scrollTop = scroll.scrollHeight;
 }
 
 // ── FASE ─────────────────────────────────────────
@@ -237,8 +271,10 @@ function atualizarFase(s,jogadores){
 function renderMsgs(msgs){
   const wrap=document.getElementById('nar-wrap');
   msgs.forEach(m=>{
-    if(m.tipo==='jogador')
-      adicionarFeedEvento(`${m.remetente}: ${m.texto.substring(0,40)}${m.texto.length>40?'…':''}`,'');
+    // Adicionar ao feed somente se for CRÍTICO ou algo relevante
+    if(m.texto.toUpperCase().includes('CRÍTICO')) {
+      adicionarFeedEvento(`🌟 CRÍTICO! ${m.remetente}: ${m.texto.substring(0,40)}${m.texto.length>40?'…':''}`,'dado');
+    }
 
     const div=document.createElement('div');
     div.className='msg '+(m.tipo==='mestre'?'msg-mestre':'msg-jogador');
@@ -293,12 +329,57 @@ async function pollTV(){
     const{sessao,personagens,msgs}=d;
     const jogadores=(personagens||[]).filter(p=>p.tipo==='jogador');
 
-    if(sessao)atualizarFase(sessao,jogadores);
-    if(personagens)renderPers(personagens,sessao?.turno_jogador_id);
+    if(sessao){
+      atualizarFase(sessao,jogadores);
+      
+      // Início/Fim de Batalha
+      if(faseAnterior && faseAnterior === 'lobby' && sessao.fase !== 'lobby'){
+        adicionarFeedEvento("⚔️ A Batalha Começou!", "dado");
+      }
+      if(faseAnterior && faseAnterior !== 'lobby' && sessao.fase === 'lobby'){
+        adicionarFeedEvento("🏆 A Batalha Terminou!", "cura");
+      }
+      faseAnterior = sessao.fase;
+
+      // Tocar som se for um novo turno (e não for IA)
+      if (sessao.fase === 'aguardando' && sessao.turno_jogador_id && sessao.turno_jogador_id !== turnoAnteriorId) {
+        if (audioOk) { somTurno.currentTime = 0; somTurno.play().catch(()=>{}); }
+        turnoAnteriorId = sessao.turno_jogador_id;
+      } else if (sessao.fase !== 'aguardando') {
+        turnoAnteriorId = null;
+      }
+    }
+
+    if(personagens){
+      const idsAtuais = personagens.map(p => p.id);
+      
+      if(pollInit) {
+        // Quem entrou
+        personagens.forEach(p => {
+          if(!personagensAntigos[p.id]) {
+            adicionarFeedEvento(`👤 ${p.nome} entrou na jornada`, "");
+          }
+        });
+        // Quem saiu
+        Object.keys(personagensAntigos).forEach(id => {
+          if(!idsAtuais.includes(Number(id))) {
+            adicionarFeedEvento(`👤 ${personagensAntigos[id]} deixou o grupo`, "");
+          }
+        });
+      }
+
+      // Atualiza o dicionário de nomes/ids
+      personagensAntigos = {};
+      personagens.forEach(p => { personagensAntigos[p.id] = p.nome; });
+      
+      pollInit = true;
+      renderPers(personagens,sessao?.turno_jogador_id);
+    }
 
     if(msgs&&msgs.length){
       renderMsgs(msgs);
       aposId=Math.max(...msgs.map(m=>m.id));
+      if(audioOk) { somAcao.currentTime = 0; somAcao.play().catch(()=>{}); }
       // Marca como lido para a TV não repetir via buscar_mensagens
       await fetch('buscar_mensagens.php').catch(()=>{});
     }

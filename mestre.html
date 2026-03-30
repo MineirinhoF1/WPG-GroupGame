@@ -4,14 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RPG — Mestre</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#06090f;--deep:#0c1120;--surf:#111827;--raise:#18213a;--panel:#1a2235;
-  --border:#1e2d44;--bord2:#263650;--text:#cdd5e8;--muted:#6578a0;--hint:#3a4a6a;
-  --gold:#d4a843;--gold2:#f0c86a;--red:#e84040;--green:#22c77a;--blue:#3b7ef5;--purple:#9060e8;
+  --ink:#090d12;--deep:#0c1116;--surf:#131b24;--raise:#1c2633;--panel:#1c2633;
+  --border:rgba(221, 242, 71, 0.2);--bord2:rgba(221, 242, 71, 0.4);--text:#e4e4e4;--muted:#b7b7b7;--hint:#666;
+  --gold:#ddf247;--gold2:#97a81e;--red:#e84040;--green:#ddf247;--blue:#3b7ef5;--purple:#9060e8;
+  --body-font: 'Poppins', sans-serif;
+  --heading-font: 'Barlow', sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--text);font-family:var(--body-font)}
+h1,h2,h3,h4,h5,h6,.logo,.col-head,.c-lbl{font-family:var(--heading-font)}
 
 /* HEADER */
 header{height:50px;background:var(--deep);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0}
@@ -134,19 +138,20 @@ textarea{resize:none;min-height:72px}
         </div>
         <input type="text" id="inp-cena" placeholder="Cena atual (ex: Floresta Sombria, Taverna...)" style="margin-bottom:10px">
         <div class="btn-row">
-          <button class="btn bgg" style="flex:1" onclick="iniciar()">🚀 Iniciar</button>
-          <button class="btn br" onclick="finalizar()">🛑 Fim</button>
+          <button class="btn bp" style="flex:1" onclick="iniciar()">🪄 Iniciar c/ IA</button>
+          <button class="btn bgg" style="flex:1" onclick="iniciarManual()">🎮 Iniciar Manual</button>
+          <button class="btn br" onclick="finalizar()" title="Finalizar tudo">🛑</button>
         </div>
         <div class="hint-box" style="margin-top:10px">
-          <strong>Iniciar:</strong> mantém jogadores, limpa mensagens e NPCs.<br>
-          <strong>Fim:</strong> apaga tudo.
+          <strong>Iniciar:</strong> mantém jogadores e começa a sessão (com ou sem IA inicial).<br>
+          <strong>Fim:</strong> apaga tudo, inclusive jogadores.
         </div>
       </div>
 
       <div class="card" style="border-top:3px solid var(--gold)">
         <div class="c-lbl">Narração Manual</div>
         <textarea id="inp-nar" placeholder="O que acontece na cena..."></textarea>
-        <button class="btn bg btn-full" style="margin-top:8px" onclick="narrar()">📢 Enviar para a TV</button>
+        <button class="btn bg btn-full" style="margin-top:8px" onclick="narrar()">📢 Enviar comando</button>
       </div>
 
       <div class="card" style="border-top:3px solid var(--purple)">
@@ -423,12 +428,25 @@ async function iniciar(){
   const tema=document.getElementById('inp-tema').value.trim();
   const cena=document.getElementById('inp-cena').value.trim();
   if(!tema)return alert('Defina um tema!');
-  if(!confirm(`Iniciar com tema "${tema}"?\nJogadores são mantidos.`))return;
+  if(!confirm(`Iniciar com IA usando tema "${tema}"?\nJogadores são mantidos.`))return;
   temaAtual=tema;
   await fetch('reiniciar_jogo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
   const r=await fetch('ia_narrar.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema,cena})});
   const d=await r.json();
   if(!d.sucesso)alert('Erro: '+(d.erro||'falha'));
+}
+
+async function iniciarManual(){
+  const tema=document.getElementById('inp-tema').value.trim();
+  const cena=document.getElementById('inp-cena').value.trim();
+  if(!tema)return alert('Defina um tema!');
+  if(!confirm(`Iniciar manualmente (Sem IA) com tema "${tema}"?`))return;
+  temaAtual=tema;
+  await fetch('reiniciar_jogo.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const r=await fetch('iniciar_manual.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema,cena})});
+  const d=await r.json();
+  if(!d.sucesso)alert('Erro: '+(d.erro||'falha'));
+  else poll();
 }
 
 async function finalizar(){

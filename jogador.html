@@ -4,17 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>RPG — Herói</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink:    #06090f; --deep:   #0c1120; --surf:   #111827;
-  --raise:  #1a2235; --border: #1e2d44; --bord2:  #263650;
-  --text:   #cdd5e8; --muted:  #6578a0; --hint:   #3a4a6a;
-  --gold:   #d4a843; --gold2:  #f0c86a;
+  --ink:    #090d12; --deep:   #0c1116; --surf:   #131b24;
+  --raise:  #1c2633; --border: rgba(221, 242, 71, 0.2); --bord2:  rgba(221, 242, 71, 0.4);
+  --text:   #e4e4e4; --muted:  #b7b7b7; --hint:   #666;
+  --gold:   #ddf247; --gold2:  #97a81e;
   --hp:     #e84040; --mp:     #3b7ef5;
-  --green:  #22c77a; --purple: #9060e8;
+  --green:  #ddf247; --purple: #9060e8;
+  --body-font: 'Poppins', sans-serif;
+  --heading-font: 'Barlow', sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:var(--ink);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:var(--body-font)}
+h1,h2,h3,h4,h5,h6,.turno-titulo,.sec-ttl,.c-lbl,.hdr-nome{font-family:var(--heading-font)}
 
 /* ── CRIAÇÃO ─────────────────────────────────── */
 #criacao{position:fixed;inset:0;background:var(--ink);overflow-y:auto;z-index:100;padding:20px}

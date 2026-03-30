@@ -4,71 +4,177 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RPG Alfa — Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink:    #06090f; --deep:   #0c1120; --surf:   #111827;
-  --border: #1e2d44; --text:   #cdd5e8; --gold:   #d4a843;
-  --hp:     #e84040; --purple: #9060e8; --green:  #22c77a;
+  --main-color-one: #ddf247;
+  --main-color-two: #97a81e;
+  --heading-color: #e4e4e4;
+  --paragraph-color: #b7b7b7;
+  --bg-color: #090d12;
+  --card-bg: #131b24;
+  --border-color: rgba(221, 242, 71, 0.2);
+  --body-font: 'Poppins', sans-serif;
+  --heading-font: 'Barlow', sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
-  background: var(--ink);
-  color: var(--text);
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-color);
+  color: var(--paragraph-color);
+  font-family: var(--body-font);
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
   margin: 0;
-  background-image: radial-gradient(circle at center, var(--deep) 0%, var(--ink) 100%);
+  position: relative;
+  overflow: hidden;
 }
+
+/* Background Effect simulating the template */
+body::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(221, 242, 71, 0.05) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  z-index: 0;
+}
+
 .portal-card {
-  background: var(--surf);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 40px;
+  position: relative;
+  z-index: 1;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  padding: 50px 40px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-  max-width: 420px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+  max-width: 450px;
   width: 90%;
   animation: fadeIn 0.8s ease-out;
+  /* eSports slanted edge effect */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
 }
+
+.portal-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  background: var(--main-color-one);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
 h1 { 
-  color: var(--gold); 
-  letter-spacing: 4px; 
-  margin-bottom: 10px; 
-  font-size: 32px;
+  color: var(--heading-color); 
+  font-family: var(--heading-font);
+  font-size: 42px;
+  font-weight: 800;
   text-transform: uppercase;
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(221, 242, 71, 0.1);
 }
-.sub { color: var(--muted); font-size: 14px; margin-bottom: 40px; opacity: 0.7; }
-.nav-links { display: flex; flex-direction: column; gap: 16px; }
+
+h1 span {
+  color: var(--main-color-one);
+}
+
+.sub { 
+  color: var(--paragraph-color); 
+  font-size: 16px; 
+  margin-bottom: 40px; 
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+.nav-links { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 20px; 
+}
+
 .nav-btn {
   text-decoration: none;
-  padding: 18px;
-  border-radius: 12px;
+  padding: 16px 24px;
+  font-family: var(--heading-font);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  font-size: 14px;
+  font-size: 16px;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
 }
-.btn-jogador { background: var(--green); color: #001a0d; }
-.btn-mestre { background: var(--purple); color: white; }
-.btn-tv { border: 2px solid var(--gold); color: var(--gold); }
-.nav-btn:hover { transform: scale(1.03); filter: brightness(1.1); box-shadow: 0 0 20px rgba(0,0,0,0.4); }
+
+.nav-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: all 0.5s ease;
+}
+
+.nav-btn:hover::before {
+  left: 100%;
+}
+
+.nav-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+}
+
+.btn-jogador { 
+  background: var(--main-color-one); 
+  color: #000; 
+}
+.btn-jogador:hover {
+  background: var(--main-color-two);
+  color: #fff;
+}
+
+.btn-mestre { 
+  background: transparent; 
+  color: var(--heading-color); 
+  border-color: rgba(255,255,255,0.1);
+}
+.btn-mestre:hover { 
+  border-color: var(--heading-color);
+  background: rgba(255,255,255,0.05);
+}
+
+.btn-tv { 
+  background: transparent;
+  color: var(--main-color-one); 
+  border-color: var(--main-color-one);
+}
+.btn-tv:hover {
+  background: var(--main-color-one);
+  color: #000;
+}
+
 </style>
 </head>
 <body>
   <div class="portal-card">
-    <h1>⚔️ RPG ALFA</h1>
+    <h1>⚔️ RPG <span>ALFA</span></h1>
     <p class="sub">Selecione seu papel na jornada</p>
     <div class="nav-links">
       <a href="jogador.html" class="nav-btn btn-jogador">📱 Entrar como Jogador</a>
